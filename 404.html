@@ -1,0 +1,21 @@
+---
+layout: default
+permalink: /404.html
+---
+
+<script>
+  // The API reference moved from /doxygen/ on this site to the stlab/stlab project site.
+  (function () {
+    var prefix = "/doxygen/";
+    var path = window.location.pathname;
+    if (path === "/doxygen" || path.indexOf(prefix) === 0) {
+      window.location.replace("{{ site.api_url }}" + path.substring(prefix.length) +
+                              window.location.search + window.location.hash);
+    }
+  })();
+</script>
+
+<h1>Page not found</h1>
+
+<p>The requested page does not exist. The STLab API reference is at
+<a href="{{ site.api_url }}">{{ site.api_url }}</a>.</p>

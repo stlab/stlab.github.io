@@ -1,35 +1,65 @@
-# The `stlab` Documentation Has Moved!
+# stlab.cc
 
-The source of truth for STLab documentation is now housed in the [`libraries` repository](https://github.com/stlab/libraries/tree/main/docs) under the `/docs` directory. This repository has been archived and may be deleted without notice. Note that the history of this repository was preserved during the migration.
+Source for [stlab.cc](https://stlab.cc): the STLab blog, release notes, and static pages, built
+with Jekyll and the [Adobe Hyde theme](https://github.com/adobe/hyde-theme).
 
-## Legacy
+The STLab API reference is built with Doxygen from the
+[stlab repository](https://github.com/stlab/stlab) and published by that repository's GitHub
+Pages project site at [stlab.cc/stlab/](https://stlab.cc/stlab/). Links to the old `/doxygen/`
+location are redirected there by [`404.html`](404.html).
 
-Pull requests for typos, examples, and other improvements are welcome. To file an issue, please use the [libraries repository](https://github.com/stlab/libraries).
+Pull requests for typos, examples, and other improvements are welcome. For library issues, use
+the [stlab repository](https://github.com/stlab/stlab).
 
-## Branch states
+## Build
 
-- **`master`:** [![master build](https://travis-ci.org/stlab/stlab.github.io.svg?branch=master)](https://travis-ci.org/stlab/stlab.github.io) [![master coverage](https://codecov.io/github/stlab/stlab.github.io/coverage.svg?branch=master)](https://codecov.io/gh/stlab/stlab.github.io/branch/master)
+**Prerequisites:** Ruby ([`.ruby-version`](.ruby-version)) and Bundler, or
+[Docker](tools/docker-tools/README.md).
 
-- **`develop`:** [![develop build](https://travis-ci.org/stlab/stlab.github.io.svg?branch=develop)](https://travis-ci.org/stlab/stlab.github.io)
-[![develop coverage](https://codecov.io/github/stlab/stlab.github.io/coverage.svg?branch=develop)](https://codecov.io/gh/stlab/stlab.github.io/branch/develop)
+```bash
+./tools/docs/build-site.sh
+```
 
-## Building (Mac)
+Output is written to `_site/`. Options:
 
-You'll need Homebrew to make sure you have the most recent version of Ruby.
+- `--refresh-releases` — update `_data/releases.json`, `contributors.json`, and `tags.json`
+  from the GitHub API for `stlab/stlab` before building
 
-### Setup
-1. Clone the repo
-2. `brew install ruby`
-3. `sudo gem install bundle jekyll github-pages liquid`
+Set `GITHUB_TOKEN` to authenticate GitHub API requests and avoid the lower unauthenticated rate
+limit. Failed requests stop the build and leave the existing data files unchanged.
 
+Run the refresh regression checks with Bash and Python 3:
 
-Periodically run `gem update` and `bundle update` to make sure you have the latest jekyll tooling.
+```bash
+python3 tools/docs/test-about.py
+```
 
-### Building Docs
-1. `cd` to repo directory
-2. `bundle exec jekyll serve --watch`
-3. Documentation viewable at `localhost:4000`
-4. Modifying sources should auto-regenerate the documentation
+## Preview
 
-### Building Examples
-1. `./build.sh` will download dependencies, build, and run all the `*.cpp` files in the `libraries` directory.
+```bash
+bundle exec jekyll serve
+```
+
+Live preview with browser-sync (maintainers): `./tools/docs/start.sh`. See
+[`tools/docker-tools/README.md`](tools/docker-tools/README.md).
+
+## Deployment
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) refreshes the release data, builds
+the site, and deploys it to GitHub Pages on pushes to `master`, daily (to pick up new
+`stlab/stlab` releases), and on manual workflow dispatch.
+
+## Maintainer scripts
+
+| Script | Purpose |
+|--------|---------|
+| [`tools/docs/build-site.sh`](tools/docs/build-site.sh) | Build the site into `_site/` |
+| [`tools/docs/start.sh`](tools/docs/start.sh) | Build, then Jekyll watch + browser-sync |
+| [`tools/docs/update.sh`](tools/docs/update.sh) | `bundle install` (`--lock` refreshes `Gemfile.lock`) |
+| [`about.sh`](about.sh) | Refresh `_data/` from the GitHub API |
+
+## History
+
+The site lived in this repository until 2022, then moved into the `docs/` directory of
+[stlab/stlab](https://github.com/stlab/stlab), and moved back here when the API reference was
+separated into the stlab project site.
